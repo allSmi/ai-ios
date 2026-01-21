@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebView Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #333;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .input-group {
+            margin-bottom: 10px;
+        }
+        
+        input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            width: 100%;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #667eea;
+            color: white;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 WebView Bridge Demo</h1>
+        <p class="subtitle">iOS WebView App - JavaScript Bridge 功能演示</p>
+        
+        <div class="section">
+            <h2>📱 设备信息 <span class="badge">Device</span></h2>
+            <button onclick="getDeviceInfo()">获取设备信息</button>
+            <button onclick="getScreenInfo()">获取屏幕信息</button>
+            <button onclick="getAppInfo()">获取应用信息</button>
+            <button onclick="getBatteryInfo()">获取电池信息</button>
+            <div id="deviceResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="section">
+            <h2>🌐 网络状态 <span class="badge">Network</span></h2>
+            <button onclick="getNetworkStatus()">获取网络状态</button>
+            <button onclick="getNetworkType()">获取网络类型</button>
+            <div id="networkResult" class="result" style="display: none;"></div>
+            <div id="networkStatus" class="status info">正在监听网络变化...</div>
+        </div>
+        
+        <div class="section">
+            <h2>💾 存储操作 <span class="badge">Storage</span></h2>
+            <div class="input-group">
+                <input type="text" id="storageKey" placeholder="键名 (例如: username)">
+                <input type="text" id="storageValue" placeholder="值 (例如: John)">
+            </div>
+            <button onclick="setItem()">存储数据</button>
+            <button onclick="getItem()">获取数据</button>
+            <button onclick="getAllKeys()">获取所有键</button>
+            <button onclick="clearStorage()">清除所有数据</button>
+            <div id="storageResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="section">
+            <h2>📷 相机/相册 <span class="badge">Camera</span></h2>
+            <button onclick="takePhoto()">拍照</button>
+            <button onclick="pickImage()">选择图片</button>
+            <button onclick="checkCameraPermission()">检查权限</button>
+            <div id="cameraResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="section">
+            <h2>📍 定位服务 <span class="badge">Location</span></h2>
+            <button onclick="getCurrentLocation()">获取当前位置</button>
+            <button onclick="startWatching()">开始定位</button>
+            <button onclick="stopWatching()">停止定位</button>
+            <div id="locationResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="section">
+            <h2>🔔 通知 <span class="badge">Notification</span></h2>
+            <div class="input-group">
+                <input type="text" id="notificationTitle" placeholder="通知标题">
+                <input type="text" id="notificationBody" placeholder="通知内容">
+            </div>
+            <button onclick="scheduleNotification()">发送通知</button>
+            <button onclick="getPendingNotifications()">获取待发送通知</button>
+            <button onclick="cancelAllNotifications()">取消所有通知</button>
+            <div id="notificationResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="section">
+            <h2>📤 分享 <span class="badge">Share</span></h2>
+            <div class="input-group">
+                <input type="text" id="shareText" placeholder="要分享的文本">
+            </div>
+            <button onclick="shareText()">分享文本</button>
+            <button onclick="shareURL()">分享链接</button>
+            <div id="shareResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="section">
+            <h2>⚙️ 系统设置 <span class="badge">System</span></h2>
+            <div class="input-group">
+                <input type="text" id="clipboardText" placeholder="剪贴板内容">
+            </div>
+            <button onclick="setClipboard()">设置剪贴板</button>
+            <button onclick="getClipboard()">获取剪贴板</button>
+            <button onclick="vibrate()">震动</button>
+            <button onclick="openSettings()">打开设置</button>
+            <div id="systemResult" class="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        function showResult(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            element.style.borderColor = isError ? '#f8d7da' : '#d4edda';
+        }
+
+        function showStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.className = 'status ' + type;
+            element.textContent = message;
+        }
+
+        // 设备信息
+        function getDeviceInfo() {
+            window.WebViewBridge.call('device.getInfo', {}, (result) => {
+                if (result.success) {
+                    showResult('deviceResult', result.data);
+                } else {
+                    showResult('deviceResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function getScreenInfo() {
+            window.WebViewBridge.call('device.getScreenInfo', {}, (result) => {
+                if (result.success) {
+                    showResult('deviceResult', result.data);
+                } else {
+                    showResult('deviceResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function getAppInfo() {
+            window.WebViewBridge.call('device.getAppInfo', {}, (result) => {
+                if (result.success) {
+                    showResult('deviceResult', result.data);
+                } else {
+                    showResult('deviceResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function getBatteryInfo() {
+            window.WebViewBridge.call('device.getBatteryInfo', {}, (result) => {
+                if (result.success) {
+                    showResult('deviceResult', result.data);
+                } else {
+                    showResult('deviceResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        // 网络状态
+        function getNetworkStatus() {
+            window.WebViewBridge.call('network.getStatus', {}, (result) => {
+                if (result.success) {
+                    showResult('networkResult', result.data);
+                } else {
+                    showResult('networkResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function getNetworkType() {
+            window.WebViewBridge.call('network.getNetworkType', {}, (result) => {
+                if (result.success) {
+                    showResult('networkResult', result.data);
+                } else {
+                    showResult('networkResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        // 监听网络变化
+        window.WebViewBridge.on('networkChange', (data) => {
+            const status = data.status === 'connected' ? '已连接' : '未连接';
+            const type = data.type || '未知';
+            showStatus('networkStatus', `网络状态: ${status}, 类型: ${type}`, data.status === 'connected' ? 'success' : 'error');
+        });
+
+        // 存储操作
+        function setItem() {
+            const key = document.getElementById('storageKey').value;
+            const value = document.getElementById('storageValue').value;
+            
+            if (!key) {
+                alert('请输入键名');
+                return;
+            }
+            
+            window.WebViewBridge.call('storage.setItem', { key, value }, (result) => {
+                if (result.success) {
+                    showResult('storageResult', { message: '存储成功', key, value });
+                } else {
+                    showResult('storageResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function getItem() {
+            const key = document.getElementById('storageKey').value;
+            
+            if (!key) {
+                alert('请输入键名');
+                return;
+            }
+            
+            window.WebViewBridge.call('storage.getItem', { key }, (result) => {
+                if (result.success) {
+                    showResult('storageResult', result.data);
+                } else {
+                    showResult('storageResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function getAllKeys() {
+            window.WebViewBridge.call('storage.getAllKeys', {}, (result) => {
+                if (result.success) {
+                    showResult('storageResult', result.data);
+                } else {
+                    showResult('storageResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function clearStorage() {
+            window.WebViewBridge.call('storage.clear', {}, (result) => {
+                if (result.success) {
+                    showResult('storageResult', { message: '清除成功' });
+                } else {
+                    showResult('storageResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        // 相机/相册
+        function takePhoto() {
+            window.WebViewBridge.call('camera.takePhoto', { allowsEditing: true }, (result) => {
+                if (result.success) {
+                    showResult('cameraResult', { 
+                        message: '拍照成功',
+                        width: result.data.width,
+                        height: result.data.height,
+                        size: result.data.size + ' bytes'
+                    });
+                } else {
+                    showResult('cameraResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function pickImage() {
+            window.WebViewBridge.call('camera.pickImage', {}, (result) => {
+                if (result.success) {
+                    showResult('cameraResult', { 
+                        message: '选择成功',
+                        width: result.data.width,
+                        height: result.data.height,
+                        size: result.data.size + ' bytes'
+                    });
+                } else {
+                    showResult('cameraResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function checkCameraPermission() {
+            window.WebViewBridge.call('camera.checkPermission', {}, (result) => {
+                if (result.success) {
+                    showResult('cameraResult', result.data);
+                } else {
+                    showResult('cameraResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        // 定位服务
+        function getCurrentLocation() {
+            window.WebViewBridge.call('location.getCurrentLocation', {}, (result) => {
+                if (result.success) {
+                    showResult('locationResult', {
+                        latitude: result.data.latitude,
+                        longitude: result.data.longitude,
+                        accuracy: result.data.accuracy + ' meters'
+                    });
+                } else {
+                    showResult('locationResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function startWatching() {
+            window.WebViewBridge.call('location.startWatching', {}, (result) => {
+                if (result.success) {
+                    showResult('locationResult', { message: '开始定位' });
+                } else {
+                    showResult('locationResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function stopWatching() {
+            window.WebViewBridge.call('location.stopWatching', {}, (result) => {
+                if (result.success) {
+                    showResult('locationResult', { message: '停止定位' });
+                } else {
+                    showResult('locationResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        // 监听位置更新
+        window.WebViewBridge.on('locationUpdate', (data) => {
+            showResult('locationResult', {
+                latitude: data.latitude,
+                longitude: data.longitude,
+                accuracy: data.accuracy + ' meters',
+                timestamp: new Date(data.timestamp * 1000).toLocaleString()
+            });
+        });
+
+        // 通知
+        function scheduleNotification() {
+            const title = document.getElementById('notificationTitle').value || '默认标题';
+            const body = document.getElementById('notificationBody').value || '默认内容';
+            
+            window.WebViewBridge.call('notification.schedule', { 
+                title, 
+                body,
+                timeInterval: 2
+            }, (result) => {
+                if (result.success) {
+                    showResult('notificationResult', { message: '通知已发送', identifier: result.data.identifier });
+                } else {
+                    showResult('notificationResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function getPendingNotifications() {
+            window.WebViewBridge.call('notification.getPending', {}, (result) => {
+                if (result.success) {
+                    showResult('notificationResult', result.data);
+                } else {
+                    showResult('notificationResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function cancelAllNotifications() {
+            window.WebViewBridge.call('notification.cancelAll', {}, (result) => {
+                if (result.success) {
+                    showResult('notificationResult', { message: '已取消所有通知' });
+                } else {
+                    showResult('notificationResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        // 分享
+        function shareText() {
+            const text = document.getElementById('shareText').value || 'Hello from WebView!';
+            
+            window.WebViewBridge.call('share.shareText', { text }, (result) => {
+                if (result.success) {
+                    showResult('shareResult', { 
+                        message: '分享完成',
+                        completed: result.data.completed,
+                        activityType: result.data.activityType
+                    });
+                } else {
+                    showResult('shareResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function shareURL() {
+            window.WebViewBridge.call('share.shareURL', { url: 'https://github.com' }, (result) => {
+                if (result.success) {
+                    showResult('shareResult', { 
+                        message: '分享完成',
+                        completed: result.data.completed,
+                        activityType: result.data.activityType
+                    });
+                } else {
+                    showResult('shareResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        // 系统设置
+        function setClipboard() {
+            const text = document.getElementById('clipboardText').value || 'Hello from WebView!';
+            
+            window.WebViewBridge.call('system.setClipboard', { text }, (result) => {
+                if (result.success) {
+                    showResult('systemResult', { message: '剪贴板已设置', text });
+                } else {
+                    showResult('systemResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function getClipboard() {
+            window.WebViewBridge.call('system.getClipboard', {}, (result) => {
+                if (result.success) {
+                    showResult('systemResult', result.data);
+                } else {
+                    showResult('systemResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function vibrate() {
+            window.WebViewBridge.call('system.vibrate', { style: 'medium' }, (result) => {
+                if (result.success) {
+                    showResult('systemResult', { message: '震动已触发' });
+                } else {
+                    showResult('systemResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        function openSettings() {
+            window.WebViewBridge.call('system.openSettings', {}, (result) => {
+                if (result.success) {
+                    showResult('systemResult', { message: '正在打开设置...' });
+                } else {
+                    showResult('systemResult', { error: result.error }, true);
+                }
+            });
+        }
+
+        // 页面加载完成后初始化
+        window.onload = function() {
+            console.log('WebView Demo loaded successfully!');
+            console.log('WebViewBridge is available:', typeof window.WebViewBridge !== 'undefined');
+        };
+    </script>
+</body>
+</html>
