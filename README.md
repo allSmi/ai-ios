@@ -300,6 +300,14 @@ ai-ios/
 3. 在`WebViewContainer.swift`的`handleBridgeMessage`方法中注册新的Handler
 4. 在JavaScript中通过`window.WebViewBridge.call()`调用新功能
 
+## 使用方法
+1. 在Xcode中打开项目
+2. 将 demo.html 文件添加到项目资源中（确保Target Membership已勾选）
+3. 运行应用
+4. 切换到"本地HTML"标签页
+5. 点击各个功能按钮体验Bridge功能
+Demo页面提供了所有Bridge功能的交互式演示，可以直观地测试每个功能模块！
+
 ## 许可证
 
 MIT License
